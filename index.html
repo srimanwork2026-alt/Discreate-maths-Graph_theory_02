@@ -1,0 +1,1035 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>GATE MASTERY | Graph Theory — Lesson 02</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&display=swap');
+
+:root{
+ --bg:#101827;--bg2:#17253a;--gold:#d9b574;--gold2:#f0d9a8;
+ --paper:#fffaf1;--ink:#292e38;--muted:#827c71;
+ --line:#e8dfce;--blue:#263f61;--green:#477a5a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+button,input{font:inherit}
+button{cursor:pointer}
+
+.topbar{
+ height:76px;padding:0 5%;display:flex;align-items:center;
+ justify-content:space-between;gap:15px;background:#0b1220;
+ border-bottom:1px solid #344258;position:sticky;top:0;z-index:30;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{
+ width:40px;height:40px;border:1px solid var(--gold);
+ display:grid;place-items:center;color:var(--gold);font-size:22px;
+ border-radius:12px;transform:rotate(-5deg);
+}
+.brand-name{font-size:17px;font-weight:800;letter-spacing:2px}
+.brand-name small{display:block;font-size:9px;color:#aab6c7;letter-spacing:3px;margin-top:3px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.btn{
+ border:1px solid #52637a;background:#1b2a40;color:#fff;
+ border-radius:9px;padding:10px 14px;transition:.25s;
+}
+.btn:hover{background:#344b69;transform:translateY(-2px)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#172236;font-weight:800}
+.btn.icon{width:40px;height:40px;padding:0;font-size:17px}
+
+.progress-area{height:3px;background:#293950}
+.progress-bar{height:3px;background:var(--gold);width:0;transition:width .4s}
+
+.hero-strip{
+ max-width:1150px;margin:23px auto 0;padding:0 20px;
+ display:flex;justify-content:space-between;align-items:center;
+ color:#aab7c8;font-size:12px;letter-spacing:1px;text-transform:uppercase;
+}
+.hero-strip strong{color:var(--gold);font-weight:700}
+
+.reading-toolbar{
+ position:sticky;top:76px;z-index:20;
+ display:flex;justify-content:center;align-items:center;gap:7px;
+ padding:12px;background:#121e30ef;backdrop-filter:blur(15px);
+ border-bottom:1px solid #2c3b50;flex-wrap:wrap;
+}
+.reading-toolbar .btn{padding:8px 12px;font-size:13px}
+.page-count{font-size:13px;color:#c4ccda}
+.page-count input{
+ width:46px;background:#0b1525;color:white;border:1px solid #53647b;
+ padding:7px;border-radius:6px;text-align:center;
+}
+
+.book-stage{padding:20px 20px 45px;perspective:2400px}
+.book{
+ width:min(1180px,100%);margin:auto;display:grid;
+ grid-template-columns:1fr 1fr;position:relative;
+ filter:drop-shadow(0 25px 40px #0008);transform-style:preserve-3d;
+}
+.book:after{
+ content:"";position:absolute;left:50%;top:0;bottom:0;width:18px;
+ transform:translateX(-50%);z-index:5;pointer-events:none;
+ background:linear-gradient(90deg,#0005,#fff3 40%,#0004 70%,#fff2);
+}
+.page{
+ min-width:0;min-height:735px;height:min(78vh,850px);
+ position:relative;padding:60px clamp(28px,5vw,65px) 72px;
+ background:var(--paper);color:var(--ink);
+ font-family:'Playfair Display',Georgia,serif;
+ font-size:17px;line-height:1.85;overflow-y:auto;
+ scrollbar-width:thin;scrollbar-color:#d5c6aa transparent;
+}
+.page.left{border-radius:12px 0 0 12px;border-right:1px solid #ddd1bc}
+.page.right{border-radius:0 12px 12px 0}
+.page h1{font-size:clamp(28px,3vw,39px);line-height:1.2;color:#1e3552;margin-top:0}
+.page h2{font-size:26px;color:#1e3552;border-bottom:1px solid #d8bd8b;padding-bottom:12px}
+.page h3{font-size:20px;color:#31516f;margin-top:26px}
+.page p{margin:14px 0}
+.page li{margin:9px 0}
+.page-number{
+ position:absolute;bottom:23px;left:0;width:100%;text-align:center;
+ font:12px 'DM Sans',sans-serif;color:#a39a89;letter-spacing:2px;
+}
+.page-number:before{content:"—  "}
+.page-number:after{content:"  —"}
+
+.cover{
+ min-height:590px;height:100%;border:1px solid #cba96b;
+ outline:5px solid #263d5a;outline-offset:-12px;
+ background:radial-gradient(ellipse at 50% 42%,#385477 0%,transparent 62%),
+ linear-gradient(145deg,#111e32,#243e5d 60%,#132238);
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:center;text-align:center;padding:35px;color:white;
+ position:relative;overflow:hidden;
+}
+.cover:before,.cover:after{
+ content:"";position:absolute;width:280px;height:280px;
+ border:1px solid #d9b57435;border-radius:50%;
+}
+.cover:before{top:-140px;left:-140px}
+.cover:after{bottom:-140px;right:-140px}
+.cover-emblem{
+ width:82px;height:82px;border:1px solid var(--gold);
+ border-radius:50%;display:grid;place-items:center;
+ color:var(--gold);font-size:35px;margin-bottom:30px;
+ box-shadow:0 0 30px #d9b57424;
+}
+.cover-kicker{font:11px 'DM Sans',sans-serif;letter-spacing:5px;color:var(--gold2)}
+.cover h1{font-size:clamp(35px,5vw,57px);letter-spacing:5px;color:#f2d7a0;margin:23px 0}
+.cover h2{border:0;color:#fff;font-size:24px;letter-spacing:2px}
+.cover p{font:14px 'DM Sans',sans-serif;color:#d5ddeb;max-width:380px}
+.cover-bottom{position:absolute;bottom:42px;font:10px 'DM Sans',sans-serif;letter-spacing:3px;color:#d9bd86}
+
+.section-label{
+ display:inline-flex;align-items:center;gap:8px;
+ font:700 10px 'DM Sans',sans-serif;letter-spacing:2px;
+ color:#9a7136;text-transform:uppercase;margin-bottom:16px;
+}
+.section-label:before{content:"";width:22px;height:1px;background:#b18b50}
+.callout{
+ background:#f2eee5;border-left:4px solid #c7a05b;
+ padding:16px 19px;margin:21px 0;border-radius:0 8px 8px 0;
+}
+.formula{
+ background:linear-gradient(135deg,#edf1f5,#e4eaf0);
+ color:#203b5c;border:1px solid #dce3e9;
+ border-radius:9px;padding:18px;text-align:center;
+ font-size:22px;font-weight:700;margin:20px 0;
+ box-shadow:0 5px 15px #1a30400b;
+}
+.example{
+ border:1px solid #ded4c3;border-radius:10px;padding:19px;margin:20px 0;
+ background:#fffdf8;
+}
+.example-title{font:800 11px 'DM Sans',sans-serif;color:#a77b38;letter-spacing:2px;text-transform:uppercase}
+.diagram{
+ background:#f3f0e9;border-radius:10px;padding:18px;
+ margin:20px 0;text-align:center;border:1px solid #e6dfd1;
+}
+.diagram svg{max-width:100%;height:auto}
+.diagram-caption{font:12px 'DM Sans',sans-serif;color:#81796c;margin-top:8px}
+
+table{border-collapse:collapse;width:100%;margin:18px 0;font:14px 'DM Sans',sans-serif}
+th,td{border:1px solid #ded6c8;padding:11px;text-align:center}
+th{background:#e9e5dc;color:#263d5a}
+
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;padding:10px 8px 10px 45px;position:relative}
+.steps li:before{
+ content:counter(s);position:absolute;left:0;top:8px;
+ width:28px;height:28px;border-radius:9px;
+ background:#243e5d;color:#fff;display:grid;place-items:center;
+ font:700 13px 'DM Sans',sans-serif;
+}
+.question{
+ background:#fffdf8;border:1px solid #e1d8c9;border-radius:11px;
+ padding:19px;margin:19px 0;
+}
+.question-title{font:700 15px 'DM Sans',sans-serif;line-height:1.6}
+.question button{
+ display:block;width:100%;text-align:left;margin:9px 0;
+ padding:11px 14px;background:#edf0f3;color:#2c4058;
+ border:1px solid #d9e0e5;border-radius:7px;
+ font:14px 'DM Sans',sans-serif;transition:.2s;
+}
+.question button:hover:not(:disabled){background:#dce6ef}
+.question button:disabled{cursor:default;opacity:.85}
+.answer{
+ display:none;margin-top:12px;padding:13px;border-radius:8px;
+ background:#e7f1e7;color:#2e5036;font:14px 'DM Sans',sans-serif;
+}
+.answer.show{display:block}
+
+.toc{
+ position:fixed;z-index:50;top:0;left:-360px;width:330px;height:100vh;
+ background:#101c2e;padding:25px;overflow-y:auto;transition:left .35s;
+ box-shadow:15px 0 45px #0007;
+}
+.toc.open{left:0}
+.toc h2{font-family:'Playfair Display',serif;color:var(--gold)}
+.toc p{font-size:12px;color:#9eacbf}
+.toc button{
+ display:block;width:100%;text-align:left;margin:7px 0;
+ background:#1a2b42;border:1px solid #354961;
+}
+.toc button.selected{border-color:var(--gold);color:var(--gold)}
+.overlay{display:none;position:fixed;inset:0;z-index:49;background:#0009}
+.overlay.show{display:block}
+
+.bottom-info{
+ max-width:1150px;margin:0 auto 30px;padding:0 20px;
+ display:flex;justify-content:space-between;gap:10px;
+ color:#9eacbf;font:12px 'DM Sans',sans-serif;flex-wrap:wrap;
+}
+.toast{
+ position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);
+ background:#263d5a;color:white;padding:12px 20px;
+ border:1px solid #d9b574;border-radius:30px;
+ opacity:0;pointer-events:none;transition:.3s;z-index:100;
+ font:13px 'DM Sans',sans-serif;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.reader-dark .page{background:#202b39;color:#e9edf1}
+.reader-dark .page h1,.reader-dark .page h2,.reader-dark .page h3{color:#d6dfec}
+.reader-dark .formula,.reader-dark .callout,.reader-dark .diagram,
+.reader-dark .example,.reader-dark .question{background:#2b394a;color:#edf1f6;border-color:#48566a}
+.reader-dark th{background:#34465b;color:white}
+.reader-dark td{border-color:#526174}
+.reader-dark .question button{background:#3a4b60;color:white;border-color:#52647b}
+.reader-dark .answer{background:#294637;color:#e4f4e7}
+
+.turn-next{animation:flipNext .7s ease}
+.turn-prev{animation:flipPrev .7s ease}
+@keyframes flipNext{
+ 0%{transform:rotateY(0);filter:brightness(1)}
+ 40%{transform:rotateY(-13deg);filter:brightness(.8)}
+ 100%{transform:rotateY(0);filter:brightness(1)}
+}
+@keyframes flipPrev{
+ 0%{transform:rotateY(0);filter:brightness(1)}
+ 40%{transform:rotateY(13deg);filter:brightness(.8)}
+ 100%{transform:rotateY(0);filter:brightness(1)}
+}
+
+@media(max-width:760px){
+ .topbar{height:65px;padding:0 13px}
+ .brand-name{font-size:14px}
+ .top-actions .desktop-only{display:none}
+ .reading-toolbar{top:65px;padding:9px 5px;gap:5px}
+ .reading-toolbar .btn{padding:8px 10px;font-size:12px}
+ .book{display:block;min-height:75vh}
+ .book:after{display:none}
+ .page{display:none;min-height:75vh;height:auto;padding:35px 25px 65px;border-radius:10px!important;font-size:17px}
+ .page.active{display:block}
+ .page h1{font-size:30px}
+ .page h2{font-size:24px}
+ .cover{min-height:67vh}
+ .hero-strip{margin-top:15px;font-size:10px}
+ .book-stage{padding:10px 9px 25px}
+ .bottom-info{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+ <div class="brand">
+  <div class="brand-icon">✦</div>
+  <div class="brand-name">GATE MASTERY<small>THE DIGITAL LEARNING LIBRARY</small></div>
+ </div>
+ <div class="top-actions">
+  <button class="btn desktop-only" onclick="showBookmarks()">☆ Saved pages</button>
+  <button class="btn" onclick="toggleTOC()">☰ Contents</button>
+ </div>
+</header>
+
+<div class="progress-area"><div class="progress-bar" id="progress"></div></div>
+
+<div class="hero-strip">
+ <span><strong>Computer Science</strong> / Discrete Mathematics</span>
+ <span>Volume 01 · Lesson 02</span>
+</div>
+
+<nav class="reading-toolbar">
+ <button class="btn icon" title="Decrease font" onclick="changeFont(-1)">A−</button>
+ <button class="btn icon" title="Increase font" onclick="changeFont(1)">A+</button>
+ <button class="btn icon" title="Toggle reading mode" onclick="toggleTheme()">◐</button>
+ <button class="btn icon" title="Bookmark this page" onclick="bookmark()">☆</button>
+ <button class="btn" onclick="previous()">← Previous</button>
+ <span class="page-count"><input id="pageInput" type="number" min="1" value="1"> / <span id="total"></span></span>
+ <button class="btn gold" onclick="go()">Go</button>
+ <button class="btn gold" onclick="next()">Next →</button>
+</nav>
+
+<main class="book-stage">
+ <div class="book" id="book"></div>
+</main>
+
+<div class="bottom-info">
+ <span>Use ← → arrow keys to turn pages</span>
+ <span>Swipe left or right on mobile</span>
+ <span id="savedStatus">Your reading progress is saved automatically</span>
+</div>
+
+<aside class="toc" id="toc">
+ <h2>Book Contents</h2>
+ <p>Graph Theory – Lesson 02</p>
+ <div id="tocList"></div>
+ <button class="btn" onclick="toggleTOC()" style="margin-top:20px">Close contents ×</button>
+</aside>
+
+<div class="overlay" id="overlay" onclick="toggleTOC()"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const pages=[
+
+{
+ cover:true,
+ title:"GRAPH THEORY",
+ subtitle:"LESSON 02",
+ description:"Core Theorems · Graph Classification · Counting Graphs",
+ tag:"DISCRETE MATHEMATICS"
+},
+
+{
+ title:"Lesson Roadmap",
+ body:`
+ <div class="section-label">Lesson 02 · Overview</div>
+ <h1>Core Theorems & Counting Graphs</h1>
+
+ <p>Welcome to Graph Theory Lesson 02. In this lesson, we extend the Handshaking Lemma and learn important results about simple graphs and graph counting.</p>
+
+ <h2>What You Will Learn</h2>
+ <ol class="steps">
+ <li>Odd-degree vertices theorem</li>
+ <li>Maximum degree in a simple graph</li>
+ <li>Maximum number of edges</li>
+ <li>Classification of undirected graphs</li>
+ <li>Counting simple labeled graphs</li>
+ <li>Graphs with exactly e edges</li>
+ <li>GATE-level solved examples</li>
+ <li>Interactive practice questions</li>
+ </ol>
+
+ <div class="callout"><b>Learning objective:</b> Master graph theorems and solve counting problems using combinations and the Handshaking Lemma.</div>`
+},
+
+{
+ title:"Theorem 2 – Odd-Degree Vertices",
+ body:`
+ <div class="section-label">01 · Fundamental theorem</div>
+ <h1>Odd-Degree Vertices Theorem</h1>
+
+ <p><b>Statement:</b> In any finite undirected graph, the number of vertices having odd degree is always even.</p>
+
+ <div class="formula">Number of odd-degree vertices = Even</div>
+
+ <h2>Proof using Handshaking Lemma</h2>
+
+ <p>We already know:</p>
+ <div class="formula">∑ d(vᵢ) = 2e = Even</div>
+
+ <p>Separate the vertices into two groups:</p>
+ <ul>
+ <li>ODV – Odd-Degree Vertices</li>
+ <li>EDV – Even-Degree Vertices</li>
+ </ul>
+
+ <div class="formula">∑ ODV + ∑ EDV = Even</div>
+
+ <p>Since every even-degree vertex contributes an even number, the sum of all even degrees is even.</p>
+
+ <div class="formula">Even + ∑ ODV = Even</div>
+
+ <p>Therefore, the sum of odd degrees must also be even.</p>
+
+ <h2>Why must their count be even?</h2>
+ <p>The sum of an odd number of odd integers is odd. The sum of an even number of odd integers is even.</p>
+
+ <div class="example">
+ <div class="example-title">Understand with an example</div>
+ <p>Three odd numbers:</p>
+ <div class="formula">1 + 3 + 1 = 5 (Odd)</div>
+ <p>Four odd numbers:</p>
+ <div class="formula">1 + 3 + 1 + 1 = 6 (Even)</div>
+ </div>
+
+ <div class="callout"><b>Conclusion:</b> The number of odd-degree vertices must be even.</div>
+
+ <div class="callout"><b>GATE shortcut:</b> An undirected graph can never have exactly 1, 3, 5, 7, ... odd-degree vertices.</div>`
+},
+
+{
+ title:"Theorem 3 – Maximum Vertex Degree",
+ body:`
+ <div class="section-label">02 · Fundamental theorem</div>
+ <h1>Maximum Vertex Degree</h1>
+
+ <p><b>Statement:</b> In a simple graph containing n vertices, the maximum possible degree of any vertex is n − 1.</p>
+
+ <div class="formula">Δ(G) ≤ n − 1</div>
+
+ <h2>Why?</h2>
+ <p>A simple graph does not allow:</p>
+ <ul>
+ <li>Self-loops</li>
+ <li>Parallel or multiple edges</li>
+ </ul>
+
+ <p>Therefore, a vertex can connect to every other vertex, but it cannot connect to itself.</p>
+
+ <div class="formula">Maximum degree = n − 1</div>
+
+ <div class="example">
+ <div class="example-title">Example</div>
+ <p>Consider a simple graph with 5 vertices.</p>
+ <div class="formula">Maximum degree = 5 − 1 = 4</div>
+ <p>Each vertex can connect to at most four other vertices.</p>
+ </div>
+
+ <div class="diagram">
+ <svg viewBox="0 0 320 220" role="img" aria-label="Complete graph with five vertices">
+ <g stroke="#385779" stroke-width="3">
+ <path d="M160 35 L270 110 L230 195 L90 195 L50 110 Z"/>
+ <path d="M160 35 L230 195 M160 35 L90 195 M160 35 L50 110 M160 35 L270 110 M50 110 L230 195 M270 110 L90 195"/>
+ </g>
+ <g fill="#d6ad63">
+ <circle cx="160" cy="35" r="15"/><circle cx="270" cy="110" r="15"/>
+ <circle cx="230" cy="195" r="15"/><circle cx="90" cy="195" r="15"/>
+ <circle cx="50" cy="110" r="15"/>
+ </g>
+ <g fill="#17263c" font-size="12" text-anchor="middle" font-weight="bold">
+ <text x="160" y="39">A</text><text x="270" y="114">B</text>
+ <text x="230" y="199">C</text><text x="90" y="199">D</text>
+ <text x="50" y="114">E</text>
+ </g>
+ </svg>
+ <div class="diagram-caption">Complete graph K₅ – every vertex has degree 4.</div>
+ </div>
+
+ <div class="callout"><b>Remember:</b> Maximum degree of a simple graph = n − 1.</div>`
+},
+
+{
+ title:"Theorem 4 – Maximum Number of Edges",
+ body:`
+ <div class="section-label">03 · Fundamental theorem</div>
+ <h1>Maximum Edges in a Simple Graph</h1>
+
+ <p><b>Statement:</b> The maximum number of edges in a simple graph with n vertices occurs when every vertex is connected to every other vertex.</p>
+
+ <p>This graph is called a <b>Complete Graph</b>, represented by Kₙ.</p>
+
+ <div class="formula">eₘₐₓ = n(n − 1) / 2</div>
+
+ <div class="formula">eₘₐₓ = C(n, 2) = n(n − 1) / 2</div>
+
+ <h2>Derivation using Handshaking Lemma</h2>
+
+ <p>For a complete graph, every vertex has degree n − 1.</p>
+
+ <div class="formula">∑ d(vᵢ) = 2e</div>
+
+ <p>There are n vertices, each having degree n − 1.</p>
+
+ <div class="formula">n(n − 1) = 2e</div>
+
+ <p>Dividing both sides by 2:</p>
+
+ <div class="formula">e = n(n − 1) / 2</div>
+
+ <div class="example">
+ <div class="example-title">Example – K₄</div>
+ <p>For n = 4:</p>
+ <div class="formula">eₘₐₓ = 4(4 − 1) / 2</div>
+ <div class="formula">= 12 / 2 = 6</div>
+ <p>Therefore, K₄ contains 6 edges.</p>
+ </div>
+
+ <div class="callout"><b>GATE shortcut:</b> Whenever a question asks for maximum edges in a simple graph, directly apply n(n − 1)/2.</div>`
+},
+
+{
+ title:"Classification of Undirected Graphs",
+ body:`
+ <div class="section-label">04 · Graph classification</div>
+ <h1>Types of Undirected Graphs</h1>
+
+ <p>Undirected graphs can be classified according to whether self-loops and parallel edges are permitted.</p>
+
+ <table>
+ <tr><th>Graph Type</th><th>Self-Loops</th><th>Parallel Edges</th></tr>
+ <tr><td><b>Simple Graph</b></td><td>✕ No</td><td>✕ No</td></tr>
+ <tr><td><b>Multigraph</b></td><td>✕ No</td><td>✓ Yes</td></tr>
+ <tr><td><b>Pseudograph</b></td><td>✓ Yes</td><td>✓ Yes</td></tr>
+ </table>
+
+ <h2>1. Simple Graph</h2>
+ <p>A simple graph contains neither self-loops nor parallel edges.</p>
+ <div class="formula">No loops + No parallel edges</div>
+
+ <h2>2. Multigraph</h2>
+ <p>A multigraph allows multiple edges between the same pair of vertices but does not allow self-loops under the convention used in this lesson.</p>
+ <div class="formula">No loops + Parallel edges allowed</div>
+
+ <h2>3. Pseudograph</h2>
+ <p>A pseudograph allows self-loops and parallel edges.</p>
+ <div class="formula">Loops + Parallel edges allowed</div>
+
+ <div class="callout"><b>Important:</b> Always check the graph terminology convention used in the question or textbook, because definitions of multigraph can vary.</div>`
+},
+
+{
+ title:"Counting Simple Labeled Graphs",
+ body:`
+ <div class="section-label">05 · Counting graphs</div>
+ <h1>Counting Simple Labeled Graphs</h1>
+
+ <p>Consider a graph with n labeled vertices.</p>
+
+ <h2>Step 1: Find possible edge positions</h2>
+
+ <p>For a simple undirected graph, an edge connects two distinct vertices.</p>
+
+ <p>The number of possible pairs of vertices is:</p>
+
+ <div class="formula">M = C(n, 2)</div>
+
+ <div class="formula">M = n(n − 1) / 2</div>
+
+ <h2>Step 2: Understand edge choices</h2>
+
+ <p>Every possible edge has exactly two choices:</p>
+
+ <ul>
+ <li>1 – Edge is present.</li>
+ <li>0 – Edge is absent.</li>
+ </ul>
+
+ <p>Therefore, each of the M possible edge positions has two independent choices.</p>
+
+ <h2>Step 3: Total number of graphs</h2>
+
+ <div class="formula">Total graphs = 2ᴹ</div>
+
+ <div class="formula">= 2^[n(n − 1)/2]</div>
+
+ <h2>Number of graphs with exactly e edges</h2>
+
+ <p>We select exactly e edges from the M possible edge positions.</p>
+
+ <div class="formula">Number = C(M, e)</div>
+
+ <div class="formula">= C(n(n − 1)/2, e)</div>
+
+ <div class="callout"><b>Remember:</b> Total graphs use powers of 2. Exactly e edges use combinations.</div>`
+},
+
+{
+ title:"Solved Example – Total Graphs",
+ body:`
+ <div class="section-label">06 · Solved GATE example 01</div>
+ <h1>Total Number of Graphs</h1>
+
+ <div class="example">
+ <div class="example-title">Problem</div>
+ <p>Find the total number of simple labeled undirected graphs possible with 4 vertices.</p>
+ </div>
+
+ <h2>Step 1: Given</h2>
+ <div class="formula">n = 4</div>
+
+ <h2>Step 2: Find maximum edge positions</h2>
+ <div class="formula">M = n(n − 1)/2</div>
+ <div class="formula">M = 4 × 3 / 2 = 6</div>
+
+ <h2>Step 3: Calculate total graphs</h2>
+ <div class="formula">Total = 2ᴹ</div>
+ <div class="formula">= 2⁶ = 64</div>
+
+ <div class="callout"><b>Final Answer: 64 simple labeled graphs.</b></div>
+
+ <h2>Understand the six possible edges</h2>
+ <div class="formula">e₁, e₂, e₃, e₄, e₅, e₆</div>
+ <p>Each edge can independently be either present or absent.</p>`
+},
+
+{
+ title:"Solved Example – Exactly One Edge",
+ body:`
+ <div class="section-label">07 · Solved GATE example 02</div>
+ <h1>Graphs with Exactly One Edge</h1>
+
+ <div class="example">
+ <div class="example-title">Problem</div>
+ <p>How many simple labeled graphs with 4 vertices contain exactly 1 edge?</p>
+ </div>
+
+ <h2>Step 1: Find possible edges</h2>
+ <div class="formula">M = 4(4 − 1)/2 = 6</div>
+
+ <h2>Step 2: Select exactly one edge</h2>
+ <p>We need to choose 1 edge from 6 possible edge positions.</p>
+
+ <div class="formula">Answer = C(6, 1)</div>
+ <div class="formula">= 6</div>
+
+ <div class="callout"><b>Final Answer: 6 graphs.</b></div>
+
+ <p>Each graph has a different single edge selected from the six possible positions.</p>
+
+ <h2>General formula</h2>
+ <div class="formula">Graphs with exactly e edges = C(M, e)</div>`
+},
+
+{
+ title:"Solved Example – At Least Two Edges",
+ body:`
+ <div class="section-label">08 · Solved GATE example 03</div>
+ <h1>Graphs with At Least Two Edges</h1>
+
+ <div class="example">
+ <div class="example-title">Problem</div>
+ <p>Find the number of simple labeled graphs with 4 vertices having at least 2 edges.</p>
+ </div>
+
+ <h2>Step 1: Total possible graphs</h2>
+ <div class="formula">M = 6</div>
+ <div class="formula">Total = 2⁶ = 64</div>
+
+ <h2>Step 2: Understand at least 2</h2>
+ <p>At least 2 edges means 2, 3, 4, 5 or 6 edges.</p>
+
+ <div class="formula">
+ C(6,2) + C(6,3) + C(6,4) + C(6,5) + C(6,6)
+ </div>
+
+ <h2>Step 3: Use the complement method</h2>
+ <p>Remove graphs with zero edges and graphs with exactly one edge.</p>
+
+ <div class="formula">= 2⁶ − C(6,0) − C(6,1)</div>
+
+ <div class="formula">= 64 − 1 − 6</div>
+
+ <div class="formula">= 57</div>
+
+ <div class="callout"><b>Final Answer: 57 graphs.</b></div>
+
+ <div class="callout"><b>GATE trick:</b> For at least questions, the complement method can save time.</div>`
+},
+
+{
+ title:"Solved Example – At Most Two Edges",
+ body:`
+ <div class="section-label">09 · Solved GATE example 04</div>
+ <h1>Graphs with At Most Two Edges</h1>
+
+ <div class="example">
+ <div class="example-title">Problem</div>
+ <p>Find the number of simple labeled graphs with 4 vertices having at most 2 edges.</p>
+ </div>
+
+ <h2>Step 1: Possible edge positions</h2>
+ <div class="formula">M = 6</div>
+
+ <h2>Step 2: Understand at most 2</h2>
+ <p>At most 2 edges means 0, 1 or 2 edges.</p>
+
+ <h2>Step 3: Apply combinations</h2>
+ <div class="formula">C(6,0) + C(6,1) + C(6,2)</div>
+
+ <div class="formula">= 1 + 6 + 15</div>
+
+ <div class="formula">= 22</div>
+
+ <div class="callout"><b>Final Answer: 22 graphs.</b></div>
+
+ <h2>Important distinction</h2>
+ <ul>
+ <li>At least 2: 2 or more edges.</li>
+ <li>At most 2: 0, 1 or 2 edges.</li>
+ <li>Exactly 2: Only 2 edges.</li>
+ </ul>`
+},
+
+{
+ title:"GATE Practice – Test Yourself",
+ body:`
+ <div class="section-label">10 · Practice set 02</div>
+ <h1>Test Your Understanding</h1>
+
+ <p>Attempt all questions before revealing the solutions. Your score will be tracked.</p>
+
+ <div class="question">
+ <div class="question-title">Q1. An undirected graph has 7 odd-degree vertices. Is this possible?</div>
+ <button onclick="answer(this,false)">A. Yes, always possible</button>
+ <button onclick="answer(this,true)">B. No, impossible</button>
+ <button onclick="answer(this,false)">C. Only for complete graphs</button>
+ <button onclick="answer(this,false)">D. Only for disconnected graphs</button>
+ <div class="answer"><b>Correct: B.</b><br>The number of odd-degree vertices in an undirected graph must be even.</div>
+ </div>
+
+ <div class="question">
+ <div class="question-title">Q2. What is the maximum degree of a vertex in a simple graph with 12 vertices?</div>
+ <button onclick="answer(this,false)">A. 10</button>
+ <button onclick="answer(this,true)">B. 11</button>
+ <button onclick="answer(this,false)">C. 12</button>
+ <button onclick="answer(this,false)">D. 13</button>
+ <div class="answer"><b>Correct: B — 11.</b><br>Maximum degree = n − 1 = 12 − 1 = 11.</div>
+ </div>
+
+ <div class="question">
+ <div class="question-title">Q3. What is the maximum number of edges in a simple graph with 6 vertices?</div>
+ <button onclick="answer(this,false)">A. 12</button>
+ <button onclick="answer(this,false)">B. 10</button>
+ <button onclick="answer(this,true)">C. 15</button>
+ <button onclick="answer(this,false)">D. 18</button>
+ <div class="answer"><b>Correct: C — 15.</b><br>eₘₐₓ = 6 × 5 / 2 = 15.</div>
+ </div>
+
+ <div class="question">
+ <div class="question-title">Q4. How many simple labeled graphs are possible with 3 vertices?</div>
+ <button onclick="answer(this,false)">A. 4</button>
+ <button onclick="answer(this,false)">B. 6</button>
+ <button onclick="answer(this,true)">C. 8</button>
+ <button onclick="answer(this,false)">D. 16</button>
+ <div class="answer"><b>Correct: C — 8.</b><br>M = 3 × 2 / 2 = 3. Total = 2³ = 8.</div>
+ </div>
+
+ <div class="question">
+ <div class="question-title">Q5. How many simple labeled graphs with 4 vertices have exactly 2 edges?</div>
+ <button onclick="answer(this,false)">A. 6</button>
+ <button onclick="answer(this,true)">B. 15</button>
+ <button onclick="answer(this,false)">C. 20</button>
+ <button onclick="answer(this,false)">D. 22</button>
+ <div class="answer"><b>Correct: B — 15.</b><br>C(6,2) = 15.</div>
+ </div>
+
+ <div class="question">
+ <div class="question-title">Q6. How many simple labeled graphs with 4 vertices have at most 2 edges?</div>
+ <button onclick="answer(this,false)">A. 15</button>
+ <button onclick="answer(this,true)">B. 22</button>
+ <button onclick="answer(this,false)">C. 57</button>
+ <button onclick="answer(this,false)">D. 64</button>
+ <div class="answer"><b>Correct: B — 22.</b><br>C(6,0) + C(6,1) + C(6,2) = 1 + 6 + 15 = 22.</div>
+ </div>
+
+ <div class="callout" id="score">Your score: 0 / 0 attempted</div>
+ <button class="btn gold" onclick="resetQuiz()">↻ Reset Practice</button>`
+},
+
+{
+ title:"Lesson 02 – Quick Revision",
+ body:`
+ <div class="section-label">11 · Revision sheet</div>
+ <h1>Remember These Points</h1>
+
+ <table>
+ <tr><th>Concept</th><th>Important result</th></tr>
+ <tr><td>Odd-degree theorem</td><td>Number of odd-degree vertices is even</td></tr>
+ <tr><td>Maximum degree</td><td>Δ(G) ≤ n − 1</td></tr>
+ <tr><td>Maximum edges</td><td>n(n − 1)/2</td></tr>
+ <tr><td>Complete graph</td><td>Kₙ</td></tr>
+ <tr><td>Simple graph</td><td>No loops, no parallel edges</td></tr>
+ <tr><td>Multigraph</td><td>No loops, parallel edges allowed*</td></tr>
+ <tr><td>Pseudograph</td><td>Loops and parallel edges allowed</td></tr>
+ <tr><td>Possible edge positions</td><td>C(n,2)</td></tr>
+ <tr><td>Total labeled graphs</td><td>2^C(n,2)</td></tr>
+ <tr><td>Exactly e edges</td><td>C(M,e)</td></tr>
+ </table>
+
+ <h2>Four Essential Formulas</h2>
+ <div class="formula">∑ d(v) = 2e</div>
+ <div class="formula">Δ(G) ≤ n − 1</div>
+ <div class="formula">eₘₐₓ = n(n − 1)/2</div>
+ <div class="formula">Total graphs = 2^[n(n − 1)/2]</div>
+ <div class="formula">Exactly e edges = C(n(n − 1)/2,e)</div>
+
+ <h2>For n = 4</h2>
+ <div class="formula">M = 6</div>
+ <div class="formula">Total graphs = 64</div>
+ <div class="formula">Exactly 1 edge = 6</div>
+ <div class="formula">At least 2 edges = 57</div>
+ <div class="formula">At most 2 edges = 22</div>
+
+ <div class="callout"><b>Lesson 02 completed!</b> Revise the theorems and practise the counting problems without looking at the solutions.</div>
+
+ <h2 style="text-align:center;margin-top:45px">MASTER THE CONCEPT</h2>
+ <p style="text-align:center">Understand the concept. Master the logic. Solve the problem.</p>
+ <p class="diagram-caption">*Multigraph convention as defined in this lesson.</p>`
+}
+
+];
+
+let current=0,fontSize=17,score=0,answered=0,touchX=0;
+const book=document.getElementById("book");
+const body=document.body;
+
+function render(){
+ book.innerHTML="";
+ const mobile=innerWidth<=760;
+ const indices=mobile?[current]:[current,current+1];
+
+ indices.forEach((i,j)=>{
+  if(i>=pages.length)return;
+
+  const data=pages[i];
+  const el=document.createElement("article");
+
+  el.className="page "+(mobile?"active":j===0?"left":"right");
+  el.style.fontSize=fontSize+"px";
+
+  if(data.cover){
+   el.innerHTML=`
+   <div class="cover">
+    <div class="cover-emblem">✦</div>
+    <div class="cover-kicker">${data.tag}</div>
+    <h1>${data.title}</h1>
+    <h2>${data.subtitle}</h2>
+    <p>${data.description}</p>
+    <div class="cover-bottom">GATE COMPUTER SCIENCE · VOLUME 01</div>
+   </div>
+   <div class="page-number">${i+1}</div>`;
+  }else{
+   el.innerHTML=data.body+`<div class="page-number">${i+1}</div>`;
+  }
+
+  book.appendChild(el);
+ });
+
+ document.getElementById("pageInput").value=current+1;
+ document.getElementById("total").textContent=pages.length;
+ document.getElementById("progress").style.width=
+ ((current+1)/pages.length*100)+"%";
+
+ localStorage.setItem("gm-graph-lesson2-page",current);
+
+ document.querySelectorAll("#tocList button").forEach(b=>{
+  b.classList.toggle("selected",Number(b.dataset.page)===current);
+ });
+}
+
+function turn(direction){
+ current=Math.max(0,Math.min(pages.length-1,current+direction));
+
+ book.classList.remove("turn-next","turn-prev");
+ void book.offsetWidth;
+
+ book.classList.add(direction>0?"turn-next":"turn-prev");
+ render();
+
+ setTimeout(()=>book.classList.remove("turn-next","turn-prev"),720);
+}
+
+function next(){
+ if(current<pages.length-1)turn(1);
+}
+
+function previous(){
+ if(current>0)turn(-1);
+}
+
+function go(){
+ const n=Number(document.getElementById("pageInput").value);
+
+ if(Number.isInteger(n)&&n>=1&&n<=pages.length){
+  current=n-1;
+  render();
+ }
+}
+
+function changeFont(n){
+ fontSize=Math.max(14,Math.min(25,fontSize+n));
+ render();
+}
+
+function toggleTheme(){
+ body.classList.toggle("reader-dark");
+
+ showToast(
+  body.classList.contains("reader-dark")
+  ?"Night reading mode enabled"
+  :"Day reading mode enabled"
+ );
+}
+
+function toggleTOC(){
+ document.getElementById("toc").classList.toggle("open");
+ document.getElementById("overlay").classList.toggle("show");
+}
+
+function buildTOC(){
+ pages.forEach((p,i)=>{
+  const b=document.createElement("button");
+
+  b.textContent=
+   (i+1).toString().padStart(2,"0")+" · "+(p.title||"Cover");
+
+  b.dataset.page=i;
+
+  b.onclick=()=>{
+   current=i;
+   render();
+   toggleTOC();
+  };
+
+  document.getElementById("tocList").appendChild(b);
+ });
+}
+
+function bookmark(){
+ let list=JSON.parse(localStorage.getItem("gm-graph-lesson2-bookmarks")||"[]");
+
+ if(list.includes(current)){
+  list=list.filter(x=>x!==current);
+ }else{
+  list.push(current);
+ }
+
+ localStorage.setItem("gm-graph-lesson2-bookmarks",JSON.stringify(list));
+
+ showToast(
+  list.includes(current)
+  ?"Page saved to bookmarks"
+  :"Bookmark removed"
+ );
+}
+
+function showBookmarks(){
+ const list=JSON.parse(localStorage.getItem("gm-graph-lesson2-bookmarks")||"[]");
+
+ if(!list.length){
+  showToast("No saved pages yet");
+  return;
+ }
+
+ const choice=prompt(
+  "Saved pages: "+list.map(x=>x+1).join(", ")+
+  ". Enter page number to open:"
+ );
+
+ if(choice!==null&&Number.isInteger(Number(choice))&&
+    Number(choice)>=1&&Number(choice)<=pages.length){
+
+  current=Number(choice)-1;
+  render();
+ }
+}
+
+function answer(btn,correct){
+ const q=btn.closest(".question");
+
+ if(q.dataset.done)return;
+
+ q.dataset.done="1";
+ answered++;
+
+ if(correct){
+  score++;
+  btn.style.background="#cce6cf";
+  btn.style.borderColor="#72a67b";
+ }else{
+  btn.style.background="#f1d4d0";
+  btn.style.borderColor="#d69b91";
+ }
+
+ q.querySelectorAll("button").forEach(b=>{
+  b.disabled=true;
+ });
+
+ q.querySelector(".answer").classList.add("show");
+
+ const scoreBox=document.getElementById("score");
+
+ if(scoreBox){
+  scoreBox.textContent=
+   "Your score: "+score+" / "+answered+" attempted";
+ }
+}
+
+function resetQuiz(){
+ score=0;
+ answered=0;
+ render();
+
+ showToast("Practice quiz reset");
+}
+
+function showToast(msg){
+ const t=document.getElementById("toast");
+
+ t.textContent=msg;
+ t.classList.add("show");
+
+ clearTimeout(window.toastTimer);
+
+ window.toastTimer=setTimeout(()=>{
+  t.classList.remove("show");
+ },2200);
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowRight")next();
+ if(e.key==="ArrowLeft")previous();
+
+ if(e.key==="Escape"&&
+    document.getElementById("toc").classList.contains("open")){
+  toggleTOC();
+ }
+});
+
+book.addEventListener("touchstart",e=>{
+ touchX=e.changedTouches[0].screenX;
+},{passive:true});
+
+book.addEventListener("touchend",e=>{
+ const dx=e.changedTouches[0].screenX-touchX;
+
+ if(dx<-60)next();
+ if(dx>60)previous();
+},{passive:true});
+
+window.addEventListener("resize",render);
+
+current=Math.min(
+ Math.max(0,Number(localStorage.getItem("gm-graph-lesson2-page")||0)),
+ pages.length-1
+);
+
+buildTOC();
+render();
+</script>
+
+</body>
+</html>
